@@ -391,19 +391,21 @@ private struct MovingBubble: View {
     private final class End { var seen: BubbleHandover.End? }
 
     var body: some View {
-        TimelineView(.animation) { context in
-            let _ = { if let now = handover.end(of: move) { end.seen = now } }()
-            let time = clock.tick(context.date.timeIntervalSinceReferenceDate, found: end.seen != nil)
-            let look = end.seen.map { look(to: $0, time.p) } ?? move.from
-            let _ = handover.note(move.id, look)
-            let origin = layer.drawn?.origin ?? .zero
-            BubbleHandoverFrame(text: move.text, look: look)
-                .opacity(time.alpha)
-                .offset(x: look.box.minX - origin.x, y: look.box.minY - origin.y)
-                .onChange(of: time.landed) { _, landed in
-                    if landed { handover.land(move.id) }
-                }
-        }
+        TimelineView(.animation) { context in frame(at: context.date) }
+    }
+
+    private func frame(at date: Date) -> some View {
+        if let now = handover.end(of: move) { end.seen = now }
+        let time = clock.tick(date.timeIntervalSinceReferenceDate, found: end.seen != nil)
+        let look: BubbleHandover.Look = end.seen.map { self.look(to: $0, time.p) } ?? move.from
+        let _ = handover.note(move.id, look)
+        let origin = layer.drawn?.origin ?? .zero
+        return BubbleHandoverFrame(text: move.text, look: look)
+            .opacity(time.alpha)
+            .offset(x: look.box.minX - origin.x, y: look.box.minY - origin.y)
+            .onChange(of: time.landed) { _, landed in
+                if landed { handover.land(move.id) }
+            }
     }
 
     private func look(to end: BubbleHandover.End, _ p: CGFloat) -> BubbleHandover.Look {

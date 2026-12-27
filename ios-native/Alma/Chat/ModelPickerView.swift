@@ -113,7 +113,7 @@ struct ModelPickerView: View {
             .navigationDestination(for: EffortRoute.self) { _ in
                 if let s = selected {
                     EffortPage(model: s.name, levels: Self.levels(s), selection: effort, onSelect: setEffort,
-                               speed: s.fast ? Binding(get: { speed }, set: setSpeed) : nil, ultrafast: s.ultrafast, done: { dismiss() })
+                               speed: s.fast ? Binding(get: { speed }, set: { value in setSpeed(value) }) : nil, ultrafast: s.ultrafast, done: { dismiss() })
                 }
             }
         }
@@ -211,7 +211,7 @@ struct ModelPickerView: View {
     }
 
     private var fastRow: some View {
-        SpeedRow(speed: Binding(get: { speed }, set: setSpeed), ultrafast: selected?.ultrafast == true)
+        SpeedRow(speed: Binding(get: { speed }, set: { value in setSpeed(value) }), ultrafast: selected?.ultrafast == true)
             .padding(.horizontal, 14)
         .listRowInsets(EdgeInsets(top: 1, leading: 8, bottom: 1, trailing: 8))
         .listRowSeparator(.hidden)

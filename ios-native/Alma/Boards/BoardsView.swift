@@ -31,9 +31,9 @@ struct BoardsView: View {
         store.boards.contains { $0.id == openID } ? openID : store.boards.first?.id
     }
 
-    var body: some View {
+    private var boardContent: some View {
         let board = store.board
-        Group {
+        return Group {
             if wide {
                 VStack(spacing: 0) {
                     ForEach(board?.syncErrors ?? [], id: \.self) { BoardIssuesErrorLine(message: $0).padding(.horizontal, Theme.Spacing.gutter) }
@@ -65,7 +65,16 @@ struct BoardsView: View {
                     .disabled(board == nil)
             }
         }
-        .task(id: "\(app.connectionGeneration)|\(store.computer ?? "")") {
+    }
+
+    private var refreshKey: String {
+        let host: String = store.computer ?? ""
+        return "\(app.connectionGeneration)|\(host)"
+    }
+
+    var body: some View {
+        let board = store.board
+        return boardContent.task(id: refreshKey) {
             await store.refreshList(api: app.boardsAPI)
             await store.open(shownID, api: app.boardsAPI)
             // Another paired computer's `board_changed` reaches only its own
