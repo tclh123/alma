@@ -68,3 +68,17 @@ bin/alma-computer-use-mcp.mjs
 
 # TypeScript incremental build info
 *.tsbuildinfo
+
+# Alma Local on iOS
+/Build/
+/original/
+/README.local.md
+/tools/local-sign.plist
+/ios-native/*.local.xcconfig
+*.p8
+*.p12
+*.pfx
+*.mobileprovision
+*.provisionprofile
+*.xcarchive/
+*.ipa

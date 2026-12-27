@@ -130,7 +130,7 @@ struct QuickChatProvider: AppIntentTimelineProvider {
 }
 
 struct AlmaQuickChatWidget: Widget {
-    static let kind = "me.yetone.alma.widgets.quick-chat"
+    static let kind = (Bundle.main.bundleIdentifier ?? "com.example.alma.local.widgets") + ".quick-chat"
 
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: Self.kind, intent: QuickChatWidgetIntent.self, provider: QuickChatProvider()) { entry in

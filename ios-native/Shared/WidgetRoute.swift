@@ -15,7 +15,7 @@ enum AlmaWidgetAction: String, CaseIterable, Sendable, Hashable {
     /// Open the Herdr / Agents list.
     case agents = "agents"
 
-    static let scheme = "alma"
+    static let scheme = "almalocal"
     static let host = "widget"
 
     var url: URL {
