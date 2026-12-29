@@ -5,7 +5,7 @@ import Foundation
 import Security
 
 enum Keychain {
-    private static let service = "me.yetone.alma.pairing"
+    private static let service = (Bundle.main.bundleIdentifier ?? "com.example.alma.local") + ".pairing"
 
     static func set(_ value: String, for key: String) throws {
         let data = Data(value.utf8)

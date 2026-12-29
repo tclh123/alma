@@ -81,7 +81,7 @@ struct AlmaApp: App {
                 .onOpenURL { url in
                     if let link = PairingLink.parse(url.absoluteString) {
                         app.pendingPairingLink = link
-                    } else if url.scheme == "alma", url.host == "share" {
+                    } else if url.scheme == "almalocal", url.host == "share" {
                         app.takeShares()
                     } else if let action = AlmaWidgetAction.parse(url) {
                         app.pendingIntent = PendingIntent(action: action.intentAction)
