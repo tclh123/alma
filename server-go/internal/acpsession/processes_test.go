@@ -338,3 +338,18 @@ func TestDisposeAgentSignalsOwnProcessGroup(t *testing.T) {
 	}
 }
 
+func TestDarwinCodexHelperRequiresMatchingParentAndPath(t *testing.T) {
+	for _, tc := range []struct{ parent, child string }{
+		{"/runtime/codex", "/other/codex-code-mode-host"},
+		{"/runtime/codex", "codex-code-mode-host"},
+		{"/runtime/other", "/runtime/codex-code-mode-host"},
+		{"/runtime/codex", "/runtime/node"},
+	} {
+		table := []ProcessInfo{pi(200, alma, "node", 200), pi(201, 200, tc.parent, 200)}
+		base := AgentTree(200, table)
+		table = append(table, pi(202, 201, tc.child, 202))
+		if got := BackgroundProcesses("darwin", 200, base, table); len(got) != 1 || got[0].Pid != 202 {
+			t.Errorf("unverified worker %v should keep the session alive: %v", tc, got)
+		}
+	}
+}

@@ -528,3 +528,31 @@ func TestManagerReapWindowsDefersAndFormatsLogs(t *testing.T) {
 	}
 }
 
+func TestManagerReapsDarwinCodexHelperAfterWorkerExits(t *testing.T) {
+	r := newRig(t)
+	r.m.d.Host.GOOS = "darwin"
+	r.table = []ProcessInfo{
+		pi(200, alma, "node", 200),
+		pi(201, 200, "/runtime/codex", 200),
+	}
+	s := r.session("chat")
+	if _, err := r.m.Prompt(context.Background(), s, "sid", func() (any, error) {
+		// The helper first appears after the initial process snapshot.
+		s.sessionBaselineOf()
+		return nil, nil
+	}); err != nil {
+		t.Fatal(err)
+	}
+	r.table = append(r.table,
+		pi(202, 201, "/runtime/codex-code-mode-host", 202),
+		pi(203, 202, "/bin/zsh", 203),
+	)
+	r.advance(AcpIdleTTL + time.Second)
+	if got := r.m.ReapIdle(r.m.d.Now()); len(got) != 0 || !r.m.Has("chat", "p") {
+		t.Fatalf("reaped a session with a live worker: %v", got)
+	}
+	r.table = r.table[:3]
+	if got := r.m.ReapIdle(r.m.d.Now()); !reflect.DeepEqual(got, []string{"chat:p"}) {
+		t.Fatalf("helper alone blocked idle reap: %v", got)
+	}
+}

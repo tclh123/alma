@@ -253,6 +253,12 @@ func backgroundProcessesWithCmdLine(goos string, agentPid int, baseline map[int]
 		} else {
 			base := baseNameCrossPlatform(p.Comm)
 			switch {
+			// Codex launches its own helper in a separate process group on macOS.
+			// Classify the helper only. Its children still need independent checks.
+			case goos == "darwin" && base == "codex-code-mode-host" &&
+				byPid[p.Ppid].Ppid == agentPid && filepath.IsAbs(p.Comm) &&
+				byPid[p.Ppid].Comm == filepath.Join(filepath.Dir(p.Comm), "codex"):
+				isBg = false
 			case IsCommandRoot(p.Comm) || leadsOwnGroup(p) || inDifferentGroup(p):
 				isBg = true
 			case base == "" || isAgentInfraComm(strings.ToLower(base)):
